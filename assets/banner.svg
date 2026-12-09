@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07151f"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.15" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#1ba0d7" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#1ba0d7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="18" fill="url(#glow)"/>
+
+  <!-- mini topology -->
+  <g transform="translate(790,36)" font-family="Segoe UI, Arial" font-size="13" text-anchor="middle">
+    <g stroke-width="2.5" fill="none">
+      <line x1="120" y1="40" x2="270" y2="40" stroke="#56d364"/>
+      <line x1="120" y1="58" x2="60" y2="130" stroke="#58a6ff"/>
+      <line x1="80" y1="146" x2="250" y2="146" stroke="#d2a8ff"/>
+      <line x1="80" y1="156" x2="250" y2="156" stroke="#d2a8ff"/>
+      <line x1="40" y1="172" x2="20" y2="215" stroke="#8b949e"/>
+      <line x1="80" y1="172" x2="100" y2="215" stroke="#8b949e"/>
+      <line x1="270" y1="172" x2="250" y2="215" stroke="#8b949e"/>
+      <line x1="300" y1="172" x2="330" y2="215" stroke="#8b949e"/>
+    </g>
+    <rect x="80" y="20" width="80" height="38" rx="8" fill="#2b1d12" stroke="#f0883e"/>
+    <text x="120" y="44" fill="#ffb77c" font-weight="700">R1</text>
+    <rect x="250" y="20" width="80" height="38" rx="8" fill="#2b1d12" stroke="#f0883e"/>
+    <text x="290" y="44" fill="#ffb77c" font-weight="700">R2</text>
+    <text x="195" y="30" fill="#56d364" font-size="11">OSPF</text>
+    <rect x="20" y="130" width="80" height="42" rx="8" fill="#13213a" stroke="#3b82f6"/>
+    <text x="60" y="156" fill="#9cc3ff" font-weight="700">SW1</text>
+    <rect x="240" y="130" width="80" height="42" rx="8" fill="#13213a" stroke="#3b82f6"/>
+    <text x="280" y="156" fill="#9cc3ff" font-weight="700">SW2</text>
+    <text x="165" y="138" fill="#d2a8ff" font-size="11">LACP</text>
+    <text x="40" y="100" fill="#79c0ff" font-size="11">802.1Q</text>
+    <rect x="0" y="215" width="44" height="26" rx="5" fill="#2ea44f" fill-opacity="0.2" stroke="#2ea44f"/>
+    <text x="22" y="233" fill="#56d364" font-size="11">V10</text>
+    <rect x="78" y="215" width="44" height="26" rx="5" fill="#e3b341" fill-opacity="0.2" stroke="#e3b341"/>
+    <text x="100" y="233" fill="#f2cc60" font-size="11">V20</text>
+    <rect x="228" y="215" width="44" height="26" rx="5" fill="#2ea44f" fill-opacity="0.2" stroke="#2ea44f"/>
+    <text x="250" y="233" fill="#56d364" font-size="11">V10</text>
+    <rect x="308" y="215" width="44" height="26" rx="5" fill="#e3b341" fill-opacity="0.2" stroke="#e3b341"/>
+    <text x="330" y="233" fill="#f2cc60" font-size="11">V20</text>
+  </g>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="60" y="88" fill="#4cc3f0" font-size="18" font-weight="600" letter-spacing="3">CISCO CCNA · ROUTING &amp; SWITCHING</text>
+    <text x="58" y="150" fill="#ffffff" font-size="54" font-weight="700">CCNA Networking Notes</text>
+    <text x="60" y="194" fill="#c9d1d9" font-size="24" font-weight="300">One lab topology, ten topics, full device configs</text>
+    <g font-size="14" font-weight="600">
+      <rect x="60" y="226" width="72" height="28" rx="14" fill="#1ba0d7" fill-opacity="0.15" stroke="#1ba0d7" stroke-opacity="0.6"/>
+      <text x="96" y="245" fill="#7fd3f5" text-anchor="middle">VLANs</text>
+      <rect x="142" y="226" width="72" height="28" rx="14" fill="#2ea44f" fill-opacity="0.14" stroke="#2ea44f" stroke-opacity="0.6"/>
+      <text x="178" y="245" fill="#7ee8a6" text-anchor="middle">OSPF</text>
+      <rect x="224" y="226" width="66" height="28" rx="14" fill="#f0883e" fill-opacity="0.14" stroke="#f0883e" stroke-opacity="0.6"/>
+      <text x="257" y="245" fill="#ffb77c" text-anchor="middle">ACLs</text>
+      <rect x="300" y="226" width="62" height="28" rx="14" fill="#d2a8ff" fill-opacity="0.14" stroke="#d2a8ff" stroke-opacity="0.6"/>
+      <text x="331" y="245" fill="#e2c9ff" text-anchor="middle">NAT</text>
+      <rect x="372" y="226" width="64" height="28" rx="14" fill="#f85149" fill-opacity="0.14" stroke="#f85149" stroke-opacity="0.6"/>
+      <text x="404" y="245" fill="#ff9b94" text-anchor="middle">STP</text>
+    </g>
+  </g>
+</svg>
