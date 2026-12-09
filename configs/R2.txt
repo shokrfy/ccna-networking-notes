@@ -1,0 +1,30 @@
+! R2: branch router. OSPF neighbour of R1, branch LAN simulated by a loopback.
+!
+hostname R2
+no ip domain-lookup
+ip domain-name lab.local
+enable secret CHANGE-ME
+username admin privilege 15 secret CHANGE-ME
+!
+interface GigabitEthernet0/0
+ description P2P to R1
+ ip address 10.0.12.2 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+!
+interface Loopback0
+ description Branch LAN (simulated)
+ ip address 172.16.2.1 255.255.255.0
+ ip ospf network point-to-point
+!
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface Loopback0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 172.16.2.0 0.0.0.255 area 0
+!
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+end
