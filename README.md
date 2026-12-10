@@ -36,6 +36,8 @@ It's built and tested in Packet Tracer 9.0, and every result in the chapters is 
 
 Every password in the configs is `CHANGE-ME`.
 
+**Open the lab yourself:** download [lab/ccna-enterprise-lab.pkt](lab/ccna-enterprise-lab.pkt) and open it in Cisco Packet Tracer 9.0 or newer. Everything is configured and cabled, so you can start running `show` commands straight away.
+
 ## Proof it works
 
 | | |

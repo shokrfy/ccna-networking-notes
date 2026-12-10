@@ -61,7 +61,9 @@ After the whole network was built and saved, I tested every feature from the dev
 
 ![Syslog](../images/pt-syslog-server.png)
 
-## Rebuild it yourself
+## Open it or rebuild it yourself
+
+The finished lab is in the repo: [lab/ccna-enterprise-lab.pkt](../lab/ccna-enterprise-lab.pkt) (Packet Tracer 9.0+). Give it a minute after opening, or click the fast-forward time button a few times, so STP and OSPF can converge before you test. To build it from scratch instead:
 
 1. Place the devices from the [topology diagram](../diagrams/lab-topology.svg): 2911 routers, 3560-24PS for the core, 2960-24TT for access, an AccessPoint-PT and a smartphone.
 2. Cable them on the ports named in each config's `description` lines.
