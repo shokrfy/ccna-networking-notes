@@ -17,44 +17,74 @@
 
 ## Static and default routes
 
+R1 has one static route, the default towards the ISP. Every other router learns it through OSPF.
+
 ```
-ip route 0.0.0.0 0.0.0.0 203.0.113.1            ! default route to the ISP
-ip route 172.16.2.0 255.255.255.0 10.0.12.2     ! static to a specific network
-ip route 172.16.2.0 255.255.255.0 10.0.99.2 150 ! floating static over a backup link, AD 150
+ip route 0.0.0.0 0.0.0.0 203.0.113.1                ! default route to the ISP
+ip route 172.16.50.0 255.255.255.0 10.0.12.2        ! static to one network
+ip route 172.16.50.0 255.255.255.0 10.0.99.2 150    ! floating static over a backup link, AD 150
 ```
 
-A **floating static** has a higher AD than the dynamic route, so it only goes into the table when the OSPF route disappears.
+A **floating static** has a higher AD than the dynamic route, so it only enters the table when the OSPF route disappears.
 
-## OSPFv2, single area (R1 ↔ R2)
+## OSPFv2, single area, four routers
+
+| Router | Router ID | Runs OSPF on |
+|---|---|---|
+| R1-EDGE | 1.1.1.1 | Link to DSW1, WAN to R2. Originates the default route |
+| R2-BRANCH | 2.2.2.2 | WAN to R1, branch VLANs (passive) |
+| DSW1-CORE | 3.3.3.3 | Link to R1, VLAN 99 to DSW2, every HQ VLAN (passive) |
+| DSW2-CORE | 4.4.4.4 | VLAN 99 to DSW1, every HQ VLAN (passive) |
+
+R1:
 
 ```
 router ospf 1
  router-id 1.1.1.1
- passive-interface GigabitEthernet0/0.10
+ network 10.0.0.0 0.0.0.3 area 0
  network 10.0.12.0 0.0.0.3 area 0
- network 192.168.10.0 0.0.0.255 area 0
  default-information originate
+```
+
+DSW1:
+
+```
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ no passive-interface Vlan99
+ network 10.0.0.0 0.0.0.3 area 0
+ network 192.168.0.0 0.0.255.255 area 0
 ```
 
 | Line | Why |
 |---|---|
-| `router-id` | Set it explicitly. Otherwise it comes from the highest loopback or interface IP and can change |
+| `router-id` | Set it explicitly. Otherwise it comes from the highest loopback or interface IP and can change after a reload |
 | `network … area 0` | Enables OSPF on interfaces matching the wildcard **and** advertises their subnets |
-| `passive-interface` | Advertise the LAN, but don't send hellos to the PCs |
-| `default-information originate` | Share R1's default route with R2 |
-| `ip ospf network point-to-point` (on the link) | No DR/BDR election on a two-router link, so adjacency forms faster |
+| `passive-interface default` + `no passive-interface …` | On a switch with many SVIs, flip the default. Advertise every VLAN, but only send hellos where a neighbour actually is |
+| `default-information originate` | R1 shares its static default with everyone, so nobody else needs one |
+| `ip ospf network point-to-point` (optional, on /30 links) | No DR/BDR election on a two-router link, so adjacency forms faster |
 
 ### Neighbours only form if these match
 
-Area ID, subnet and mask, hello and dead timers, authentication, MTU (it stalls in EXSTART/EXCHANGE otherwise), and the network type has to be compatible. Router IDs must be **unique**.
+Area ID, subnet and mask, hello and dead timers, authentication, MTU (otherwise the adjacency stalls in EXSTART/EXCHANGE), and a compatible network type. Router IDs must be **unique**.
+
+## In the lab
+
+R1 has two FULL neighbours: DSW1 (3.3.3.3) and R2 (2.2.2.2). The routing table shows every HQ VLAN via 10.0.0.2, the branch subnets via 10.0.12.2, and the gateway of last resort pointing at the ISP:
+
+![R1 OSPF neighbours, routes and DHCP bindings](../images/pt-r1-ospf-routes-dhcp.png)
+
+DSW1 learns the branch networks and `O*E2 0.0.0.0/0` from R1. That one default route is all the internet access the core switches need.
 
 ## Verify
 
 | Command | Look for |
 |---|---|
-| `show ip ospf neighbor` | R2 (2.2.2.2) in state **FULL** |
-| `show ip route ospf` | `O 172.16.2.0/24 [110/2] via 10.0.12.2` on R1. On R2, `O*E2 0.0.0.0/0` |
+| `show ip ospf neighbor` | Every expected neighbour in state **FULL** (FULL/DROTHER is also normal on multi-access segments) |
+| `show ip route ospf` | `O` routes for remote subnets. `O*E2 0.0.0.0/0` everywhere except R1 |
 | `show ip protocols` | Router ID, networks, passive interfaces |
 | `show ip ospf interface brief` | Which interfaces run OSPF, their cost and state |
 
-Full configs: [R1](../configs/R1.txt) · [R2](../configs/R2.txt)
+Full configs: [R1](../configs/R1.txt) · [R2](../configs/R2.txt) · [DSW1](../configs/DSW1.txt) · [DSW2](../configs/DSW2.txt)

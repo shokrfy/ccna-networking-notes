@@ -1,0 +1,103 @@
+! DSW1: HQ distribution / Layer-3 core (Catalyst 3560). Inter-VLAN routing on SVIs,
+! HSRP active for every VLAN, STP root, LACP to DSW2, OSPF to R1, DHCP relay.
+enable
+configure terminal
+hostname DSW1
+no ip domain-lookup
+ip domain-name lab.local
+enable secret CHANGE-ME
+username admin privilege 15 secret CHANGE-ME
+service password-encryption
+ip routing
+!
+vlan 10
+ name STAFF
+vlan 20
+ name SERVERS
+vlan 30
+ name WIFI
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE-UNUSED
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,99 root primary
+!
+! --- routed uplink to R1
+interface GigabitEthernet0/1
+ description Routed link to R1 G0/1
+ no switchport
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+!
+! --- LACP bundle to DSW2
+interface range FastEthernet0/23 - 24
+ channel-group 1 mode active
+interface Port-channel1
+ description Trunk to DSW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99
+!
+! --- downlinks to the access switches
+interface range FastEthernet0/1 - 2
+ description Trunk to ASW1 / ASW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99
+!
+! --- SVIs: real address .2, HSRP virtual gateway .1
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.0
+ ip helper-address 10.0.0.1
+ standby 10 ip 192.168.10.1
+ standby 10 priority 110
+ standby 10 preempt
+interface Vlan20
+ ip address 192.168.20.2 255.255.255.0
+ standby 20 ip 192.168.20.1
+ standby 20 priority 110
+ standby 20 preempt
+interface Vlan30
+ ip address 192.168.30.2 255.255.255.0
+ ip helper-address 10.0.0.1
+ ip access-group WIFI-IN in
+ standby 30 ip 192.168.30.1
+ standby 30 priority 110
+ standby 30 preempt
+interface Vlan99
+ ip address 192.168.99.2 255.255.255.0
+ standby 99 ip 192.168.99.1
+ standby 99 priority 110
+ standby 99 preempt
+!
+! --- Wi-Fi users: internet, DNS and the web server only; no other internal access
+ip access-list extended WIFI-IN
+ permit udp any any eq bootps
+ permit udp 192.168.30.0 0.0.0.255 host 192.168.20.10 eq domain
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.20.10 eq www
+ deny   ip 192.168.30.0 0.0.0.255 192.168.0.0 0.0.255.255
+ deny   ip 192.168.30.0 0.0.0.255 172.16.0.0 0.0.255.255
+ permit ip 192.168.30.0 0.0.0.255 any
+!
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ no passive-interface Vlan99
+ network 10.0.0.0 0.0.0.3 area 0
+ network 192.168.0.0 0.0.255.255 area 0
+!
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ntp server 192.168.20.20
+logging host 192.168.20.20
+service timestamps log datetime msec
+end
+write memory

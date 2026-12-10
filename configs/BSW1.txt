@@ -1,0 +1,50 @@
+! BSW1: branch access switch, trunk to R2 (router-on-a-stick) on G0/1.
+enable
+configure terminal
+hostname BSW1
+no ip domain-lookup
+ip domain-name lab.local
+enable secret CHANGE-ME
+username admin privilege 15 secret CHANGE-ME
+service password-encryption
+!
+vlan 50
+ name BRANCH-USERS
+vlan 99
+ name BRANCH-MGMT
+vlan 999
+ name NATIVE-UNUSED
+vlan 666
+ name PARKING
+spanning-tree mode rapid-pvst
+!
+interface GigabitEthernet0/1
+ description Trunk to R2 G0/2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,99
+ switchport nonegotiate
+!
+interface range FastEthernet0/1 - 2
+ description Branch PCs
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface range FastEthernet0/3 - 24 , GigabitEthernet0/2
+ switchport mode access
+ switchport access vlan 666
+ shutdown
+!
+interface Vlan99
+ ip address 172.16.99.2 255.255.255.0
+ no shutdown
+ip default-gateway 172.16.99.1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+end
+write memory

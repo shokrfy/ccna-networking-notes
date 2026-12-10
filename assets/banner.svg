@@ -30,9 +30,9 @@
     <text x="290" y="44" fill="#ffb77c" font-weight="700">R2</text>
     <text x="195" y="30" fill="#56d364" font-size="11">OSPF</text>
     <rect x="20" y="130" width="80" height="42" rx="8" fill="#13213a" stroke="#3b82f6"/>
-    <text x="60" y="156" fill="#9cc3ff" font-weight="700">SW1</text>
+    <text x="60" y="156" fill="#9cc3ff" font-weight="700">DSW1</text>
     <rect x="240" y="130" width="80" height="42" rx="8" fill="#13213a" stroke="#3b82f6"/>
-    <text x="280" y="156" fill="#9cc3ff" font-weight="700">SW2</text>
+    <text x="280" y="156" fill="#9cc3ff" font-weight="700">DSW2</text>
     <text x="165" y="138" fill="#d2a8ff" font-size="11">LACP</text>
     <text x="40" y="100" fill="#79c0ff" font-size="11">802.1Q</text>
     <rect x="0" y="215" width="44" height="26" rx="5" fill="#2ea44f" fill-opacity="0.2" stroke="#2ea44f"/>
@@ -48,7 +48,7 @@
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
     <text x="60" y="88" fill="#4cc3f0" font-size="18" font-weight="600" letter-spacing="3">CISCO CCNA · ROUTING &amp; SWITCHING</text>
     <text x="58" y="150" fill="#ffffff" font-size="54" font-weight="700">CCNA Networking Notes</text>
-    <text x="60" y="194" fill="#c9d1d9" font-size="24" font-weight="300">One lab topology, ten topics, full device configs</text>
+    <text x="60" y="194" fill="#c9d1d9" font-size="24" font-weight="300">One tested enterprise lab, twelve topics, full device configs</text>
     <g font-size="14" font-weight="600">
       <rect x="60" y="226" width="72" height="28" rx="14" fill="#1ba0d7" fill-opacity="0.15" stroke="#1ba0d7" stroke-opacity="0.6"/>
       <text x="96" y="245" fill="#7fd3f5" text-anchor="middle">VLANs</text>
@@ -60,6 +60,8 @@
       <text x="331" y="245" fill="#e2c9ff" text-anchor="middle">NAT</text>
       <rect x="372" y="226" width="64" height="28" rx="14" fill="#f85149" fill-opacity="0.14" stroke="#f85149" stroke-opacity="0.6"/>
       <text x="404" y="245" fill="#ff9b94" text-anchor="middle">STP</text>
+      <rect x="446" y="226" width="72" height="28" rx="14" fill="#f2cc60" fill-opacity="0.14" stroke="#f2cc60" stroke-opacity="0.6"/>
+      <text x="482" y="245" fill="#f5da8a" text-anchor="middle">HSRP</text>
     </g>
   </g>
 </svg>

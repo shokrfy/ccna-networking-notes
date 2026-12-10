@@ -12,6 +12,8 @@
 
 A lightweight AP's switch port is an **access** port (local mode, traffic tunnelled to the WLC). A FlexConnect AP usually needs a **trunk**.
 
+In the lab, AP-HQ-WIFI is an autonomous AP on ASW1 Fa0/11, an access port in VLAN 30 with PortFast. It broadcasts one WPA2-PSK SSID. Wireless clients land in VLAN 30, get DHCP from R1 through the relay, and are filtered by the `WIFI-IN` ACL ([chapter 07](07-acls.md)). With more than one SSID, you'd trunk the AP port and map each SSID to its own VLAN.
+
 ## Automation and programmability
 
 | Topic | Remember |

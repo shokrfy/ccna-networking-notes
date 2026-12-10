@@ -1,30 +1,58 @@
-! R2: branch router. OSPF neighbour of R1, branch LAN simulated by a loopback.
-!
+! R2: branch router. Router-on-a-stick for the branch VLANs, local DHCP, OSPF to HQ.
+enable
+configure terminal
 hostname R2
 no ip domain-lookup
 ip domain-name lab.local
 enable secret CHANGE-ME
 username admin privilege 15 secret CHANGE-ME
+service password-encryption
 !
-interface GigabitEthernet0/0
- description P2P to R1
+interface GigabitEthernet0/1
+ description WAN to HQ R1 G0/2
  ip address 10.0.12.2 255.255.255.252
- ip ospf network point-to-point
  no shutdown
+interface GigabitEthernet0/0
+ description unused
+ shutdown
+interface GigabitEthernet0/2
+ description Trunk to BSW1 G0/1
+ no ip address
+ no shutdown
+interface GigabitEthernet0/2.50
+ description BRANCH-USERS
+ encapsulation dot1Q 50
+ ip address 172.16.50.1 255.255.255.0
+interface GigabitEthernet0/2.99
+ description BRANCH-MGMT
+ encapsulation dot1Q 99
+ ip address 172.16.99.1 255.255.255.0
+interface GigabitEthernet0/2.999
+ description NATIVE (unused)
+ encapsulation dot1Q 999 native
 !
-interface Loopback0
- description Branch LAN (simulated)
- ip address 172.16.2.1 255.255.255.0
- ip ospf network point-to-point
+ip dhcp excluded-address 172.16.50.1 172.16.50.20
+ip dhcp pool BRANCH
+ network 172.16.50.0 255.255.255.0
+ default-router 172.16.50.1
+ dns-server 192.168.20.10
+ domain-name lab.local
 !
 router ospf 1
  router-id 2.2.2.2
- passive-interface Loopback0
+ passive-interface GigabitEthernet0/2.50
+ passive-interface GigabitEthernet0/2.99
  network 10.0.12.0 0.0.0.3 area 0
- network 172.16.2.0 0.0.0.255 area 0
+ network 172.16.50.0 0.0.0.255 area 0
+ network 172.16.99.0 0.0.0.255 area 0
 !
+crypto key generate rsa general-keys modulus 1024
 ip ssh version 2
 line vty 0 4
  login local
  transport input ssh
+ntp server 192.168.20.20
+logging host 192.168.20.20
+service timestamps log datetime msec
 end
+write memory

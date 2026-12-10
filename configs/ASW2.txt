@@ -1,0 +1,68 @@
+! ASW2: access switch for the server VLAN and one staff PC. Dual-homed to DSW1/DSW2.
+enable
+configure terminal
+hostname ASW2
+no ip domain-lookup
+ip domain-name lab.local
+enable secret CHANGE-ME
+username admin privilege 15 secret CHANGE-ME
+service password-encryption
+!
+vlan 10
+ name STAFF
+vlan 20
+ name SERVERS
+vlan 30
+ name WIFI
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE-UNUSED
+vlan 666
+ name PARKING
+spanning-tree mode rapid-pvst
+!
+interface range GigabitEthernet0/1 - 2
+ description Uplinks to DSW1 / DSW2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99
+ switchport nonegotiate
+!
+interface range FastEthernet0/1 - 2
+ description Servers (SRV1 DNS/WEB, SRV2 SYSLOG/NTP)
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ description Staff PC
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface range FastEthernet0/4 - 24
+ switchport mode access
+ switchport access vlan 666
+ shutdown
+!
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+interface range GigabitEthernet0/1 - 2
+ ip dhcp snooping trust
+!
+interface Vlan99
+ ip address 192.168.99.12 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.99.1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+logging host 192.168.20.20
+end
+write memory
